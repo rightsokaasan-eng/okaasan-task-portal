@@ -22,6 +22,7 @@ export default function LandingPage({ onLoginSuccess }) {
   // Mode: 'admin' | 'employee' | 'signup'
   // Exactly ONE place for Login & Registration on the whole page!
   const [mode, setMode] = useState('employee');
+  const [authOpen, setAuthOpen] = useState(false);
   const [formData, setFormData] = useState({
     username: '',
     password: '',
@@ -161,20 +162,43 @@ export default function LandingPage({ onLoginSuccess }) {
             </div>
           </div>
 
-          {/* System Status Indicator */}
-          <div className="flex items-center gap-2 text-xs text-slate-400 bg-slate-900/80 px-3 py-1.5 rounded-full border border-slate-800">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span className="font-medium text-slate-300">System Online</span>
+          {/* Right: System Status + Login / Sign Up Buttons */}
+          <div className="flex items-center gap-2 sm:gap-3">
+            <div className="hidden md:flex items-center gap-2 text-xs text-slate-400 bg-slate-900/80 px-3 py-1.5 rounded-full border border-slate-800">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              <span className="font-medium text-slate-300">System Online</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setMode('employee');
+                setError('');
+                setAuthOpen(true);
+              }}
+              className="px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-200 bg-slate-800/80 hover:bg-slate-700 border border-slate-700 transition-all cursor-pointer"
+            >
+              Login
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMode('signup');
+                setError('');
+                setAuthOpen(true);
+              }}
+              className="px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 shadow-lg shadow-indigo-900/40 transition-all cursor-pointer"
+            >
+              Sign Up
+            </button>
           </div>
         </div>
       </nav>
 
       {/* Main Hero & Unified Authentication Section */}
       <section className="relative pt-8 pb-16 lg:pt-16 lg:pb-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex-1 flex flex-col justify-center">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          
-          {/* Left Column: Headline and Feature Highlights */}
-          <div className="lg:col-span-6 space-y-6 text-center lg:text-left">
+        <div className="w-full">
+          {/* Headline and Feature Highlights */}
+          <div className="max-w-3xl mx-auto space-y-6 text-center">
             {/* Top Pill */}
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900/90 border border-indigo-500/30 text-indigo-300 text-xs font-semibold shadow-inner">
               <Sparkles className="h-4 w-4 text-amber-400 animate-spin" style={{ animationDuration: '6s' }} />
@@ -191,12 +215,12 @@ export default function LandingPage({ onLoginSuccess }) {
             </h1>
 
             {/* Sub-headline */}
-            <p className="text-sm sm:text-base text-slate-400 max-w-xl mx-auto lg:mx-0 leading-relaxed">
+            <p className="text-sm sm:text-base text-slate-400 max-w-xl mx-auto leading-relaxed">
               Empower employees to add tasks with deletion safety, while admins retain full control. Automatic <strong>2-day</strong> and <strong>1-day</strong> reminder popups ensure zero deadlines are missed.
             </p>
 
             {/* Highlight Badges */}
-            <div className="pt-2 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 text-xs">
+            <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3 text-xs">
               <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-800 text-slate-300">
                 <Clock className="h-4 w-4 text-amber-400" />
                 <span>2-Day & 1-Day Alerts</span>
@@ -211,6 +235,34 @@ export default function LandingPage({ onLoginSuccess }) {
               </div>
             </div>
 
+            {/* CTA Buttons - open auth modal */}
+            <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('employee');
+                  setError('');
+                  setAuthOpen(true);
+                }}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 shadow-lg shadow-blue-900/40 transition-all active:scale-[0.98] cursor-pointer"
+              >
+                <LogIn className="h-4 w-4" />
+                <span>Login to Dashboard</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('signup');
+                  setError('');
+                  setAuthOpen(true);
+                }}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-bold text-slate-200 bg-slate-800/80 hover:bg-slate-700 border border-slate-700 transition-all active:scale-[0.98] cursor-pointer"
+              >
+                <UserPlus className="h-4 w-4" />
+                <span>Sign Up</span>
+              </button>
+            </div>
+
             <div className="pt-4 border-t border-slate-800/80 text-xs text-slate-400">
               <p className="text-slate-300">
                 Create your own Admin or Employee account with Sign Up. Username and password are chosen by you, and you can change them after login.
@@ -218,12 +270,18 @@ export default function LandingPage({ onLoginSuccess }) {
             </div>
           </div>
 
-          {/* Right Column: The ONE & ONLY Authentication Box */}
-          <div className="lg:col-span-6 relative">
+          {/* Auth Modal - opens via navbar/CTA Login & Sign Up buttons */}
+          {authOpen && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+              <div
+                className="absolute inset-0 bg-slate-950/80 backdrop-blur-sm"
+                onClick={() => setAuthOpen(false)}
+              />
+              <div className="relative w-full max-w-lg">
             {/* Glowing Backdrop */}
             <div className="absolute -inset-1 bg-gradient-to-r from-purple-600 via-indigo-600 to-pink-600 rounded-3xl blur-xl opacity-30 animate-pulse" />
 
-            <div className="relative rounded-3xl bg-slate-900/95 border border-slate-800 shadow-2xl backdrop-blur-xl overflow-hidden transition-all">
+            <div className="relative rounded-3xl bg-slate-900/95 border border-slate-800 shadow-2xl backdrop-blur-xl overflow-hidden transition-all max-h-[85vh] overflow-y-auto">
               {/* Card Header with Single Unified Tabs */}
               <div className="p-6 pb-4 border-b border-slate-800">
                 <div className="flex items-center justify-between mb-4">
@@ -259,6 +317,14 @@ export default function LandingPage({ onLoginSuccess }) {
                       </p>
                     </div>
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => setAuthOpen(false)}
+                    className="p-1.5 rounded-lg text-slate-500 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+                    title="Close"
+                  >
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                  </button>
                 </div>
 
                 {/* THE ONLY PLACE: 3 Clear Tabs for Admin, Employee & Sign Up */}
@@ -538,7 +604,9 @@ export default function LandingPage({ onLoginSuccess }) {
                 </div>
               </form>
             </div>
-          </div>
+              </div>
+            </div>
+          )}
 
         </div>
       </section>

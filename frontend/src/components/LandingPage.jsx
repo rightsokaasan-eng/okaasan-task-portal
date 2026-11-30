@@ -191,7 +191,7 @@ export default function LandingPage({ onLoginSuccess }) {
       </nav>
 
       {/* Main Hero & Unified Authentication Section */}
-      <section className="relative pt-8 pb-16 lg:pt-16 lg:pb-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex-1 flex flex-col justify-center">
+      <section className="relative pt-8 pb-10 lg:pt-14 lg:pb-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex-1 flex flex-col justify-center">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           {/* Headline and Feature Highlights */}
           <div className="lg:col-span-6 max-w-3xl mx-auto lg:mx-0 space-y-6 text-center lg:text-left">
@@ -231,7 +231,7 @@ export default function LandingPage({ onLoginSuccess }) {
               </div>
             </div>
 
-            <div className="pt-4 border-t border-slate-800/80 text-xs text-slate-400">
+            <div className="pt-2 border-t border-slate-800/80 text-xs text-slate-400">
               <p className="text-slate-300">
                 Create your own Admin or Employee account with Sign Up. Username and password are chosen by you, and you can change them after login.
               </p>

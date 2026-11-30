@@ -141,22 +141,22 @@ export default function LandingPage({ onLoginSuccess }) {
 
       {/* Top Navbar - Clean, NO duplicate login buttons! */}
       <nav className="border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-md sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between">
           {/* Brand Logo */}
-          <div className="flex items-center gap-3">
-            <div className="h-11 px-3 py-1 bg-white rounded-xl border border-slate-700/60 shadow-md flex items-center justify-center">
-              <img src="/okaasan-logo.jpg" alt="OKAASAN" className="h-8 w-auto object-contain" />
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <div className="h-9 sm:h-11 px-2 py-1 bg-white rounded-xl border border-slate-700/60 shadow-md flex items-center justify-center shrink-0">
+              <img src="/okaasan-logo.jpg" alt="OKAASAN" className="h-6 sm:h-8 w-auto object-contain" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-xl font-black tracking-tight text-white">
+                <span className="text-lg sm:text-xl font-black tracking-tight text-white whitespace-nowrap">
                   OKAASAN
                 </span>
-                <span className="text-[10px] font-extrabold uppercase tracking-widest px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                <span className="hidden sm:inline-flex text-[10px] font-extrabold uppercase tracking-widest px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 whitespace-nowrap">
                   Task Portal
                 </span>
               </div>
-              <p className="text-xs text-slate-400">
+              <p className="text-[11px] sm:text-xs text-slate-400 leading-snug max-w-[150px] sm:max-w-none">
                 Project Portal & Role-Based Task Management
               </p>
             </div>

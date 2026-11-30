@@ -1,0 +1,14 @@
+{
+  "name": "task-management",
+  "version": "1.0.0",
+  "description": "Task Management Full Stack Application",
+  "scripts": {
+    "start": "node backend/server.js",
+    "dev": "node backend/server.js",
+    "backend": "cd backend && npm run dev",
+    "frontend": "cd frontend && npm run dev"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}

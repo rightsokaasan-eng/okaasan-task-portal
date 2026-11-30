@@ -152,7 +152,7 @@ export default function LandingPage({ onLoginSuccess }) {
                 <span className="text-lg sm:text-xl font-black tracking-tight text-white whitespace-nowrap">
                   OKAASAN
                 </span>
-                <span className="hidden sm:inline-flex text-[10px] font-extrabold uppercase tracking-widest px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 whitespace-nowrap">
+                <span className="hidden md:inline-flex text-[10px] font-extrabold uppercase tracking-widest px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 whitespace-nowrap">
                   Task Portal
                 </span>
               </div>

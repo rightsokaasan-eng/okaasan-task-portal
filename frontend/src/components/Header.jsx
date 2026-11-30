@@ -41,7 +41,7 @@ export default function Header({
                 <h1 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight truncate">
                   OKAASAN
                 </h1>
-                <span className="hidden sm:inline-flex text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 whitespace-nowrap">
+                <span className="hidden md:inline-flex text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 whitespace-nowrap">
                   Task Portal
                 </span>
               </div>

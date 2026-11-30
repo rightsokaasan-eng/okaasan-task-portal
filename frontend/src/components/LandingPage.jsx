@@ -171,17 +171,6 @@ export default function LandingPage({ onLoginSuccess }) {
             <button
               type="button"
               onClick={() => {
-                setMode('employee');
-                setError('');
-                setAuthOpen(true);
-              }}
-              className="px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-200 bg-slate-800/80 hover:bg-slate-700 border border-slate-700 transition-all cursor-pointer"
-            >
-              Login
-            </button>
-            <button
-              type="button"
-              onClick={() => {
                 setMode('signup');
                 setError('');
                 setAuthOpen(true);
@@ -233,34 +222,6 @@ export default function LandingPage({ onLoginSuccess }) {
                 <User className="h-4 w-4 text-blue-400" />
                 <span>Employee Add-Only</span>
               </div>
-            </div>
-
-            {/* CTA Buttons - open auth modal */}
-            <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
-              <button
-                type="button"
-                onClick={() => {
-                  setMode('employee');
-                  setError('');
-                  setAuthOpen(true);
-                }}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 shadow-lg shadow-blue-900/40 transition-all active:scale-[0.98] cursor-pointer"
-              >
-                <LogIn className="h-4 w-4" />
-                <span>Login to Dashboard</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setMode('signup');
-                  setError('');
-                  setAuthOpen(true);
-                }}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-bold text-slate-200 bg-slate-800/80 hover:bg-slate-700 border border-slate-700 transition-all active:scale-[0.98] cursor-pointer"
-              >
-                <UserPlus className="h-4 w-4" />
-                <span>Sign Up</span>
-              </button>
             </div>
 
             <div className="pt-4 border-t border-slate-800/80 text-xs text-slate-400">

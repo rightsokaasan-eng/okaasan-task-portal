@@ -175,7 +175,7 @@ export default function LandingPage({ onLoginSuccess }) {
                 setError('');
                 setAuthOpen(true);
               }}
-              className="px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 shadow-lg shadow-indigo-900/40 transition-all cursor-pointer"
+              className="px-6 sm:px-8 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 shadow-lg shadow-indigo-900/40 transition-all cursor-pointer whitespace-nowrap"
             >
               Sign Up
             </button>

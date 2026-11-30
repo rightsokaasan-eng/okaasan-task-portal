@@ -103,14 +103,14 @@ export default function FilterBar({
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
         <div className="flex items-center gap-2">
           {isAdmin ? (
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-purple-50 text-purple-800 border border-purple-200 text-xs font-semibold">
-              <Shield className="h-4 w-4 text-purple-600" />
-              <span>Admin Mode: You have full permissions (Add, Edit & Delete Tasks)</span>
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-purple-50 text-purple-800 border border-purple-200 text-[11px] sm:text-xs font-semibold leading-snug">
+              <Shield className="h-4 w-4 text-purple-600 shrink-0" />
+              <span><span className="sm:hidden">Admin: Full access</span><span className="hidden sm:inline">Admin Mode: You have full permissions (Add, Edit & Delete Tasks)</span></span>
             </div>
           ) : (
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-blue-50 text-blue-800 border border-blue-200 text-xs font-semibold">
-              <User className="h-4 w-4 text-blue-600" />
-              <span>Employee Mode: You can Add and Update tasks (Delete is disabled for Employee)</span>
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-blue-50 text-blue-800 border border-blue-200 text-[11px] sm:text-xs font-semibold leading-snug">
+              <User className="h-4 w-4 text-blue-600 shrink-0" />
+              <span><span className="sm:hidden">Employee: Add & Update</span><span className="hidden sm:inline">Employee Mode: You can Add and Update tasks (Delete is disabled for Employee)</span></span>
             </div>
           )}
         </div>

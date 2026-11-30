@@ -32,16 +32,16 @@ export default function Header({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-14">
           {/* Logo and Brand */}
-          <div className="flex items-center gap-3">
-            <div className="h-11 px-2.5 py-1 bg-white rounded-xl border border-slate-200 shadow-xs flex items-center justify-center">
-              <img src="/okaasan-logo.jpg" alt="OKAASAN" className="h-8 w-auto object-contain" />
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <div className="h-9 sm:h-11 px-2 py-1 bg-white rounded-xl border border-slate-200 shadow-xs flex items-center justify-center shrink-0">
+              <img src="/okaasan-logo.jpg" alt="OKAASAN" className="h-6 sm:h-8 w-auto object-contain" />
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h1 className="text-xl font-black text-slate-900 tracking-tight">
+                <h1 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight truncate">
                   OKAASAN
                 </h1>
-                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+                <span className="hidden sm:inline-flex text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 whitespace-nowrap">
                   Task Portal
                 </span>
               </div>
@@ -52,7 +52,7 @@ export default function Header({
           </div>
 
           {/* Right Controls: Theme Toggle + Notification Bell + User Profile / Role Selector + Logout */}
-          <div className="flex items-center gap-3 sm:gap-4">
+          <div className="flex items-center gap-2 sm:gap-4 shrink-0">
             {/* Theme Toggle */}
             <button
               onClick={toggleTheme}
@@ -112,7 +112,7 @@ export default function Header({
                       );
                       if (selected) onSwitchUser(selected);
                     }}
-                    className="appearance-none bg-slate-100 hover:bg-slate-200 text-slate-800 font-medium text-xs sm:text-sm pl-3 pr-8 py-2 rounded-xl border border-slate-200 cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-colors"
+                    className="appearance-none bg-slate-100 hover:bg-slate-200 text-slate-800 font-medium text-[11px] sm:text-sm pl-2 sm:pl-3 pr-6 sm:pr-8 py-1.5 sm:py-2 rounded-xl border border-slate-200 cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-colors max-w-[110px] sm:max-w-none"
                   >
                     {users.map((u) => (
                       <option key={u.id} value={u.id}>

@@ -432,7 +432,7 @@ export default function App() {
       <>
         {/* Toast Notification Banner */}
         {toast && (
-          <div className="fixed top-5 right-5 z-50 animate-in slide-in-from-top-3 duration-200">
+          <div className="fixed top-4 left-4 right-4 sm:left-auto sm:right-5 sm:top-5 z-50 animate-in slide-in-from-top-3 duration-200">
             <div
               className={`flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-xl text-sm font-semibold border ${
                 toast.type === 'error'
@@ -460,7 +460,7 @@ export default function App() {
     <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
       {/* Toast Notification Banner */}
       {toast && (
-        <div className="fixed top-5 right-5 z-50 animate-in slide-in-from-top-3 duration-200">
+        <div className="fixed top-4 left-4 right-4 sm:left-auto sm:right-5 sm:top-5 z-50 animate-in slide-in-from-top-3 duration-200">
           <div
             className={`flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-xl text-sm font-semibold border ${
               toast.type === 'error'

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   CheckSquare,
   Shield,
@@ -23,6 +23,13 @@ export default function LandingPage({ onLoginSuccess }) {
   // Exactly ONE place for Login & Registration on the whole page!
   const [mode, setMode] = useState('employee');
   const [authOpen, setAuthOpen] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(() => window.innerWidth >= 1024);
+
+  useEffect(() => {
+    const onResize = () => setIsDesktop(window.innerWidth >= 1024);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
   const [formData, setFormData] = useState({
     username: '',
     password: '',
@@ -185,9 +192,9 @@ export default function LandingPage({ onLoginSuccess }) {
 
       {/* Main Hero & Unified Authentication Section */}
       <section className="relative pt-8 pb-16 lg:pt-16 lg:pb-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex-1 flex flex-col justify-center">
-        <div className="w-full">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           {/* Headline and Feature Highlights */}
-          <div className="max-w-3xl mx-auto space-y-6 text-center">
+          <div className="lg:col-span-6 max-w-3xl mx-auto lg:mx-0 space-y-6 text-center lg:text-left">
             {/* Top Pill */}
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900/90 border border-indigo-500/30 text-indigo-300 text-xs font-semibold shadow-inner">
               <Sparkles className="h-4 w-4 text-amber-400 animate-spin" style={{ animationDuration: '6s' }} />
@@ -204,12 +211,12 @@ export default function LandingPage({ onLoginSuccess }) {
             </h1>
 
             {/* Sub-headline */}
-            <p className="text-sm sm:text-base text-slate-400 max-w-xl mx-auto leading-relaxed">
+            <p className="text-sm sm:text-base text-slate-400 max-w-xl mx-auto lg:mx-0 leading-relaxed">
               Empower employees to add tasks with deletion safety, while admins retain full control. Automatic <strong>2-day</strong> and <strong>1-day</strong> reminder popups ensure zero deadlines are missed.
             </p>
 
             {/* Highlight Badges */}
-            <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3 text-xs">
+            <div className="pt-2 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 text-xs">
               <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-800 text-slate-300">
                 <Clock className="h-4 w-4 text-amber-400" />
                 <span>2-Day & 1-Day Alerts</span>
@@ -231,14 +238,16 @@ export default function LandingPage({ onLoginSuccess }) {
             </div>
           </div>
 
-          {/* Auth Modal - opens via navbar/CTA Login & Sign Up buttons */}
-          {authOpen && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-              <div
-                className="absolute inset-0 bg-slate-950/80 backdrop-blur-sm"
-                onClick={() => setAuthOpen(false)}
-              />
-              <div className="relative w-full max-w-lg">
+          {/* Auth Card - inline on desktop (lg+), modal on mobile/tablet */}
+          {(isDesktop || authOpen) && (
+            <div className={isDesktop ? 'relative lg:col-span-6' : 'fixed inset-0 z-50 flex items-center justify-center p-4'}>
+              {!isDesktop && (
+                <div
+                  className="absolute inset-0 bg-slate-950/80 backdrop-blur-sm"
+                  onClick={() => setAuthOpen(false)}
+                />
+              )}
+              <div className={isDesktop ? 'relative' : 'relative w-full max-w-lg'}>
             {/* Glowing Backdrop */}
             <div className="absolute -inset-1 bg-gradient-to-r from-purple-600 via-indigo-600 to-pink-600 rounded-3xl blur-xl opacity-30 animate-pulse" />
 
@@ -278,14 +287,16 @@ export default function LandingPage({ onLoginSuccess }) {
                       </p>
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setAuthOpen(false)}
-                    className="p-1.5 rounded-lg text-slate-500 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
-                    title="Close"
-                  >
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-                  </button>
+                  {!isDesktop && (
+                    <button
+                      type="button"
+                      onClick={() => setAuthOpen(false)}
+                      className="p-1.5 rounded-lg text-slate-500 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+                      title="Close"
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                    </button>
+                  )}
                 </div>
 
                 {/* THE ONLY PLACE: 3 Clear Tabs for Admin, Employee & Sign Up */}

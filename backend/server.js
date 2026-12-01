@@ -920,6 +920,11 @@ app.post('/api/notifications/reset-seen', async (req, res) => {
   }
 });
 
+// Lightweight health check for uptime pings
+app.get('/api/health', (req, res) => {
+  res.json({ ok: true });
+});
+
 // ==========================================
 // DASHBOARD STATS (MongoDB Atlas)
 // ==========================================

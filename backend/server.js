@@ -403,8 +403,12 @@ const normalizePriority = (value) => {
 
 const normalizeStatus = (value) => {
   const s = String(value || '').toLowerCase();
-  if (s.includes('complete') || s.includes('done') || s.includes('closed')) return 'Completed';
-  if (s.includes('progress') || s.includes('wip') || s.includes('ongoing')) return 'In Progress';
+  if (!s.trim()) return 'Pending';
+  if (s.includes('irrelevant') || s.includes('irrel') || s.includes('n/a') || s.includes('not applicable')) return 'Irrelevant';
+  if (s.includes('miss') || s.includes('overdue') || s.includes('failed') || s.includes('lose') || s.includes('lost')) return 'Missed';
+  if (s.includes('complete') || s.includes('done') || s.includes('closed') || s.includes('won') || s.includes('qualified')) return 'Completed';
+  if (s.includes('progress') || s.includes('wip') || s.includes('ongoing') || s.includes('start') || s.includes('active')) return 'In Progress';
+  if (s.includes('pend') || s.includes('todo') || s.includes('to do') || s.includes('new') || s.includes('open')) return 'Pending';
   return 'Pending';
 };
 
@@ -617,6 +621,11 @@ app.post('/api/tasks/import', upload.single('file'), async (req, res) => {
         } else if (inProg > 0 || hasValue(colInProgress)) {
           status = 'In Progress';
         }
+      }
+
+      // Overdue rule: past due date + not completed/irrelevant/missed -> Missed
+      if (dueDate < today && (status === 'Pending' || status === 'In Progress')) {
+        status = 'Missed';
       }
 
       // Notes: join all note-like columns (Remarks, Tender Brief, etc.)

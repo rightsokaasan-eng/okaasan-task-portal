@@ -202,7 +202,7 @@ export default function CompletedView({ currentUser, refreshKey }) {
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-slate-50/80 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                <th className="py-2.5 px-4">TDR No.</th>
+                <th className="py-2.5 px-4">Tender / TDR No.</th>
                 <th className="py-2.5 px-4">Portal</th>
                 <th className="py-2.5 px-4">Due Date</th>
                 <th className="py-2.5 px-4">Qualification</th>
@@ -215,14 +215,18 @@ export default function CompletedView({ currentUser, refreshKey }) {
                 <tr key={task.id} className="hover:bg-slate-50/60 transition-colors">
                   <td className="py-3 px-4 whitespace-nowrap">
                     {(() => {
-                      // Prefer TDR number from imported Excel data
-                      let tdr = task.extra_data?.TDR;
-                      if (tdr == null || tdr === '') {
-                        const idx = (task.excel_headers || []).findIndex((h) => /^tdr$/i.test(h));
-                        if (idx !== -1) tdr = task.excel_row?.[idx];
+                      // GEM rows -> tender/project no; others -> TDR no.
+                      const isGem = /^GEM\//i.test(task.project_no || '');
+                      let displayNo = task.project_no;
+                      if (!isGem) {
+                        let tdr = task.extra_data?.TDR;
+                        if (tdr == null || tdr === '') {
+                          const idx = (task.excel_headers || []).findIndex((h) => /^tdr$/i.test(h));
+                          if (idx !== -1) tdr = task.excel_row?.[idx];
+                        }
+                        displayNo = tdr || (/^ROW-\d+$/.test(task.project_no) ? '' : task.project_no);
                       }
-                      const displayNo = tdr || (/^ROW-\d+$/.test(task.project_no) ? '' : task.project_no);
-                      if (!displayNo) return <span className="text-slate-300 text-xs">—</span>;
+                      if (!displayNo || /^ROW-\d+$/.test(displayNo)) return <span className="text-slate-300 text-xs">—</span>;
                       return (
                         <span className="font-mono font-bold text-[11px] text-indigo-800 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-lg">
                           {displayNo}

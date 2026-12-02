@@ -24,6 +24,7 @@ export default function TaskTable({
   onEditTask,
   onDeleteTask,
   onQuickStatusChange,
+  onTaskPriorityChange,
   onViewProject,
   isLoading,
   // Column header filters
@@ -80,7 +81,7 @@ export default function TaskTable({
                   onClick={() => setOpenMenu(openMenu === 'project' ? null : 'project')}
                   className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-slate-500 hover:text-indigo-600 cursor-pointer"
                 >
-                  Project No.
+                  TDR No.
                   <span className="text-indigo-500">{sortKey === 'project' ? (sortDir === 'asc' ? '↑' : '↓') : '↕'}</span>
                 </button>
                 {openMenu === 'project' && (
@@ -192,29 +193,40 @@ export default function TaskTable({
                   key={task.id}
                   className="hover:bg-slate-50/60 transition-colors group"
                 >
-                  {/* Project No. */}
+                  {/* TDR No. (falls back to project no. for manual tasks) */}
                   <td className="py-2 px-3 sm:px-6 whitespace-nowrap">
-                    <button
-                      onClick={() => onViewProject && onViewProject(task.project_no)}
-                      title="Click to view all details for this project"
-                      className="font-mono font-bold text-slate-900 bg-slate-100 px-2 py-1 rounded-lg text-xs border border-slate-200 hover:bg-indigo-50 hover:text-indigo-700 hover:border-indigo-300 transition-colors cursor-pointer"
-                    >
-                      {/^ROW-\d+$/.test(task.project_no) ? (
-                        <span className="text-slate-300 font-sans text-xs">—</span>
-                      ) : (
-                        task.project_no
-                      )}
-                    </button>
+                    {(() => {
+                      let tdr = task.extra_data?.TDR;
+                      if (tdr == null || tdr === '') {
+                        const idx = (task.excel_headers || []).findIndex((h) => /^tdr$/i.test(h));
+                        if (idx !== -1) tdr = task.excel_row?.[idx];
+                      }
+                      const displayNo = tdr || (/^ROW-\d+$/.test(task.project_no) ? '' : task.project_no);
+                      if (!displayNo) return <span className="text-slate-300 text-xs">—</span>;
+                      return (
+                        <button
+                          onClick={() => onViewProject && onViewProject(task.project_no)}
+                          title="Click to view all details for this project"
+                          className="font-mono font-bold text-slate-900 bg-slate-100 px-2 py-1 rounded-lg text-xs border border-slate-200 hover:bg-indigo-50 hover:text-indigo-700 hover:border-indigo-300 transition-colors cursor-pointer"
+                        >
+                          {displayNo}
+                        </button>
+                      );
+                    })()}
                   </td>
 
-                  {/* Priority */}
+                  {/* Priority - editable dropdown per task */}
                   <td className="py-2 px-3 whitespace-nowrap">
-                    <span
-                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${priorityStyle.bg}`}
+                    <select
+                      value={task.priority}
+                      onChange={(e) => onTaskPriorityChange?.(task.id, e.target.value)}
+                      className={`text-xs font-semibold rounded-lg px-2 py-1 border cursor-pointer focus:outline-none transition-colors ${priorityStyle.bg}`}
                     >
-                      <span className={`h-1.5 w-1.5 rounded-full ${priorityStyle.dot}`} />
-                      {task.priority}
-                    </span>
+                      <option value="Urgent">Urgent</option>
+                      <option value="High">High</option>
+                      <option value="Medium">Medium</option>
+                      <option value="Low">Low</option>
+                    </select>
                   </td>
 
                   {/* Portal */}

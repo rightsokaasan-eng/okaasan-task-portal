@@ -305,6 +305,27 @@ export default function App() {
     }
   };
 
+  // Quick priority change from table dropdown (per-task, no side effects)
+  const handleQuickPriorityChange = async (taskId, newPriority) => {
+    try {
+      const res = await fetch(`${API_BASE}/tasks/${taskId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ priority: newPriority })
+      });
+
+      if (res.ok) {
+        showToast(`Priority updated to ${newPriority}`);
+        fetchTasks();
+        fetchStats();
+      } else {
+        showToast('Failed to update priority', 'error');
+      }
+    } catch (err) {
+      showToast('Error updating priority', 'error');
+    }
+  };
+
   // Delete task handler (ADMIN ONLY)
   // Employee cannot delete tasks: "empolye sirf task add kra but dlte na krain aur admin task dlte and add dono kr skta hai"
   const handleDeleteTask = async (taskId) => {
@@ -661,6 +682,7 @@ export default function App() {
             setIsDeleteModalOpen(true);
           }}
           onQuickStatusChange={handleQuickStatusChange}
+          onTaskPriorityChange={handleQuickPriorityChange}
           onViewProject={handleViewProject}
           isLoading={isLoading}
           statusFilter={statusFilter}

@@ -81,7 +81,7 @@ export default function TaskTable({
                   onClick={() => setOpenMenu(openMenu === 'project' ? null : 'project')}
                   className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-slate-500 hover:text-indigo-600 cursor-pointer"
                 >
-                  TDR No.
+                  Tender / TDR No.
                   <span className="text-indigo-500">{sortKey === 'project' ? (sortDir === 'asc' ? '↑' : '↓') : '↕'}</span>
                 </button>
                 {openMenu === 'project' && (
@@ -193,16 +193,20 @@ export default function TaskTable({
                   key={task.id}
                   className="hover:bg-slate-50/60 transition-colors group"
                 >
-                  {/* TDR No. (falls back to project no. for manual tasks) */}
+                  {/* TDR No. for non-GEM rows; GEM tender no. stays as project no. */}
                   <td className="py-2 px-3 sm:px-6 whitespace-nowrap">
                     {(() => {
-                      let tdr = task.extra_data?.TDR;
-                      if (tdr == null || tdr === '') {
-                        const idx = (task.excel_headers || []).findIndex((h) => /^tdr$/i.test(h));
-                        if (idx !== -1) tdr = task.excel_row?.[idx];
+                      const isGem = /^GEM\//i.test(task.project_no || '');
+                      let displayNo = task.project_no;
+                      if (!isGem) {
+                        let tdr = task.extra_data?.TDR;
+                        if (tdr == null || tdr === '') {
+                          const idx = (task.excel_headers || []).findIndex((h) => /^tdr$/i.test(h));
+                          if (idx !== -1) tdr = task.excel_row?.[idx];
+                        }
+                        displayNo = tdr || (/^ROW-\d+$/.test(task.project_no) ? '' : task.project_no);
                       }
-                      const displayNo = tdr || (/^ROW-\d+$/.test(task.project_no) ? '' : task.project_no);
-                      if (!displayNo) return <span className="text-slate-300 text-xs">—</span>;
+                      if (!displayNo || /^ROW-\d+$/.test(displayNo)) return <span className="text-slate-300 text-xs">—</span>;
                       return (
                         <button
                           onClick={() => onViewProject && onViewProject(task.project_no)}

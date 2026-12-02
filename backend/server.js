@@ -610,7 +610,16 @@ app.post('/api/tasks/import', upload.single('file'), async (req, res) => {
           const n = parseFloat(String(row[i] ?? '').replace(/[^0-9.\-]/g, ''));
           return isNaN(n) ? 0 : n;
         };
-        const hasValue = (i) => i !== -1 && String(row[i] ?? '').trim() !== '';
+        // "-", "—", "N/A", "0", "0%" etc. mean EMPTY in tracker columns
+        const hasValue = (i) => {
+          if (i === -1) return false;
+          const s = String(row[i] ?? '').trim();
+          if (!s) return false;
+          if (/^[-–—]$/.test(s) || /^n\/?a$/i.test(s) || /^(nil|none|no|-)$/i.test(s)) return false;
+          const n = parseFloat(s.replace(/[^0-9.\-]/g, ''));
+          if (!isNaN(n) && n === 0) return false;
+          return true;
+        };
         const pct = num(colPct);
         const done = num(colDone);
         const inProg = num(colInProgress);

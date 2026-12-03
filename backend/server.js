@@ -724,7 +724,13 @@ const validSalesStatus = ['', 'In Progress', 'Irrelevant'];
 
 app.get('/api/sales-tasks', async (req, res) => {
   try {
-    const tasks = await SalesTask.find().sort({ createdAt: 1 });
+    const { userId, role } = req.query;
+    let query = {};
+    // Employees only see tasks assigned to them
+    if (role && role !== 'admin' && userId) {
+      query.assigned_to = userId;
+    }
+    const tasks = await SalesTask.find(query).sort({ createdAt: 1 });
     res.json(tasks.map(formatSalesTask));
   } catch (err) {
     console.error('Error fetching sales tasks:', err);
@@ -737,7 +743,7 @@ app.post('/api/sales-tasks', async (req, res) => {
   if (userRole !== 'admin') {
     return res.status(403).json({ error: 'Only Admin can add sales contacts' });
   }
-  const { name, email, contact_no, status, created_by_name, created_by_role } = req.body;
+  const { name, email, contact_no, status, assigned_to, assigned_name, created_by_name, created_by_role } = req.body;
   if (!name || !name.trim()) {
     return res.status(400).json({ error: 'Name is required' });
   }
@@ -747,6 +753,8 @@ app.post('/api/sales-tasks', async (req, res) => {
       email: (email || '').trim(),
       contact_no: (contact_no || '').trim(),
       status: validSalesStatus.includes(status) ? status : '',
+      assigned_to: assigned_to || '',
+      assigned_name: assigned_name || '',
       created_by_name: created_by_name || 'Employee',
       created_by_role: created_by_role || 'employee'
     });
@@ -760,13 +768,15 @@ app.post('/api/sales-tasks', async (req, res) => {
 app.put('/api/sales-tasks/:id', async (req, res) => {
   const { id } = req.params;
   const userRole = req.headers['x-user-role'];
-  const { name, email, contact_no, status } = req.body;
+  const { name, email, contact_no, status, assigned_to, assigned_name } = req.body;
   try {
     const updateData = {};
     const isAdmin = userRole === 'admin';
     if (isAdmin && name !== undefined) updateData.name = name.trim();
     if (isAdmin && email !== undefined) updateData.email = email.trim();
     if (isAdmin && contact_no !== undefined) updateData.contact_no = contact_no.trim();
+    if (isAdmin && assigned_to !== undefined) updateData.assigned_to = assigned_to;
+    if (isAdmin && assigned_name !== undefined) updateData.assigned_name = assigned_name;
     if (status !== undefined) {
       if (!validSalesStatus.includes(status)) {
         return res.status(400).json({ error: `Status must be one of: ${validSalesStatus.join(', ')}` });

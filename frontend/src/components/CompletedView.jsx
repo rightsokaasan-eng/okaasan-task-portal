@@ -107,7 +107,7 @@ export default function CompletedView({ currentUser, refreshKey }) {
   return (
     <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
       {/* Header */}
-      <div className="px-4 sm:px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="px-4 sm:px-5 py-3 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
           <div className="h-9 w-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
             <Trophy className="h-4 w-4" />
@@ -141,7 +141,7 @@ export default function CompletedView({ currentUser, refreshKey }) {
       </div>
 
       {/* Filters */}
-      <div className="px-4 sm:px-6 py-3 border-b border-slate-100 flex flex-wrap items-center gap-2">
+      <div className="px-4 sm:px-5 py-2 border-b border-slate-100 flex flex-wrap items-center gap-2">
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
@@ -202,18 +202,18 @@ export default function CompletedView({ currentUser, refreshKey }) {
           <table className="w-full min-w-[680px] text-left border-collapse">
             <thead>
               <tr className="bg-slate-50/80 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                <th className="py-2.5 px-4">Tender / TDR No.</th>
-                <th className="py-2.5 px-4">Portal</th>
-                <th className="py-2.5 px-4">Due Date</th>
-                <th className="py-2.5 px-4">Qualification</th>
-                <th className="py-2.5 px-4">RA Status</th>
-                <th className="py-2.5 px-4">Result</th>
+                <th className="py-2 px-3">Tender / TDR No.</th>
+                <th className="py-2 px-3">Portal</th>
+                <th className="py-2 px-3">Due Date</th>
+                <th className="py-2 px-3">Qualification</th>
+                <th className="py-2 px-3">RA Status</th>
+                <th className="py-2 px-3">Result</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {filtered.map((task) => (
                 <tr key={task.id} className="hover:bg-slate-50/60 transition-colors">
-                  <td className="py-3 px-4 whitespace-nowrap">
+                  <td className="py-2 px-3 whitespace-nowrap">
                     {(() => {
                       // GEM rows -> tender/project no; others -> TDR no.
                       const isGem = /^GEM\//i.test(task.project_no || '');
@@ -234,18 +234,18 @@ export default function CompletedView({ currentUser, refreshKey }) {
                       );
                     })()}
                   </td>
-                  <td className="py-3 px-4">
+                  <td className="py-2 px-3">
                     <span className="text-xs font-medium text-slate-700">{task.portal}</span>
                   </td>
-                  <td className="py-3 px-4 whitespace-nowrap">
+                  <td className="py-2 px-3 whitespace-nowrap">
                     <span className="inline-flex items-center gap-1 text-xs text-slate-600">
                       <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
                       {formatDate(task.due_date)}
                     </span>
                   </td>
-                  <td className="py-3 px-4">{renderSelect(task, 'qualification', QUALIFICATION_OPTIONS, QUAL_COLORS)}</td>
-                  <td className="py-3 px-4">{renderSelect(task, 'ra_status', RA_OPTIONS, RA_COLORS)}</td>
-                  <td className="py-3 px-4">{renderSelect(task, 'result', RESULT_OPTIONS, RESULT_COLORS)}</td>
+                  <td className="py-2 px-3">{renderSelect(task, 'qualification', QUALIFICATION_OPTIONS, QUAL_COLORS)}</td>
+                  <td className="py-2 px-3">{renderSelect(task, 'ra_status', RA_OPTIONS, RA_COLORS)}</td>
+                  <td className="py-2 px-3">{renderSelect(task, 'result', RESULT_OPTIONS, RESULT_COLORS)}</td>
                 </tr>
               ))}
             </tbody>

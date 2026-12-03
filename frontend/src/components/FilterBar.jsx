@@ -77,7 +77,7 @@ export default function FilterBar({
 
   return (
     <div
-      className={`relative bg-white rounded-2xl border p-3 sm:p-4 shadow-xs mb-4 space-y-3 transition-all ${
+      className={`relative bg-white rounded-2xl border p-2.5 sm:p-3 shadow-xs mb-3 space-y-2 transition-all ${
         isDragging
           ? 'border-emerald-400 ring-2 ring-emerald-300 bg-emerald-50/50'
           : 'border-slate-200'

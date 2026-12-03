@@ -10,6 +10,8 @@ const salesTaskSchema = new mongoose.Schema(
       enum: ['', 'In Progress', 'Irrelevant'],
       default: ''
     },
+    assigned_to: { type: String, default: '' },
+    assigned_name: { type: String, default: '' },
     created_by_role: { type: String, default: 'employee' },
     created_by_name: { type: String, default: 'Employee' }
   },

@@ -82,7 +82,7 @@ export default function StatsCards({ stats, onFilterStatus }) {
   ];
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-3 mb-4">
+    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5 sm:gap-2 mb-3">
       {cards.map((card, idx) => {
         const Icon = card.icon;
         const share = card.filter === 'All' ? 100 : pct(card.count);
@@ -90,7 +90,7 @@ export default function StatsCards({ stats, onFilterStatus }) {
           <div
             key={idx}
             onClick={() => card.filter && onFilterStatus(card.filter)}
-            className={`relative overflow-hidden bg-gradient-to-br ${card.soft} border border-slate-200/70 rounded-2xl p-3 shadow-xs transition-all duration-200 ${
+            className={`relative overflow-hidden bg-gradient-to-br ${card.soft} border border-slate-200/70 rounded-2xl p-2.5 shadow-xs transition-all duration-200 ${
               card.filter ? 'cursor-pointer hover:shadow-md hover:-translate-y-0.5' : ''
             }`}
           >

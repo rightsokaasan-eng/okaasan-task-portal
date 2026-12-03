@@ -533,9 +533,9 @@ export default function App() {
       />
 
       {/* Main Content Area */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 lg:px-6 py-3 sm:py-4">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 lg:px-6 py-2 sm:py-3">
         {/* Quick Role & Permission Indicator Banner */}
-        <div className="mb-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-gradient-to-r from-indigo-500/10 via-purple-500/10 to-pink-500/10 p-3 rounded-2xl border border-indigo-100">
+        <div className="mb-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 bg-gradient-to-r from-indigo-500/10 via-purple-500/10 to-pink-500/10 p-2.5 rounded-2xl border border-indigo-100">
           <div className="flex items-center gap-3">
             <div
               className={`p-2.5 rounded-xl ${
@@ -586,7 +586,7 @@ export default function App() {
         </div>
 
         {/* Section Switcher: Tender vs Sales (hidden if only one allowed) */}
-        <div className="mb-4 flex flex-wrap items-center gap-2">
+        <div className="mb-3 flex flex-wrap items-center gap-2">
           {allowedSections.length > 1 && (
           <div className="inline-flex items-center bg-white border border-slate-200 rounded-xl p-1 shadow-xs">
             {allowedSections.map((s) => (

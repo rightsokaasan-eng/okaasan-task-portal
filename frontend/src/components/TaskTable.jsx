@@ -76,7 +76,7 @@ export default function TaskTable({
         <table className="w-full min-w-[760px] text-left border-collapse">
           <thead>
             <tr className="bg-slate-50/80 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-              <th className="py-2.5 px-3 sm:px-6 relative">
+              <th className="py-2 px-3 sm:px-5 relative">
                 <button
                   onClick={() => setOpenMenu(openMenu === 'project' ? null : 'project')}
                   className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-slate-500 hover:text-indigo-600 cursor-pointer"
@@ -91,7 +91,7 @@ export default function TaskTable({
                   </div>
                 )}
               </th>
-              <th className="py-2.5 px-3">
+              <th className="py-2 px-3">
                 <select
                   value={priorityFilter || 'All'}
                   onChange={(e) => onPriorityFilterChange?.(e.target.value)}
@@ -104,7 +104,7 @@ export default function TaskTable({
                   <option value="Low">Low</option>
                 </select>
               </th>
-              <th className="py-2.5 px-3">
+              <th className="py-2 px-3">
                 <select
                   value={portalFilter || 'All'}
                   onChange={(e) => onPortalFilterChange?.(e.target.value)}
@@ -116,7 +116,7 @@ export default function TaskTable({
                   ))}
                 </select>
               </th>
-              <th className="py-2.5 px-3 relative">
+              <th className="py-2 px-3 relative">
                 <div className="flex items-center gap-1">
                   <button
                     onClick={() => setOpenMenu(openMenu === 'due' ? null : 'due')}
@@ -133,7 +133,7 @@ export default function TaskTable({
                   </div>
                 )}
               </th>
-              <th className="py-2.5 px-3">
+              <th className="py-2 px-3">
                 <select
                   value={statusFilter || 'All'}
                   onChange={(e) => onStatusFilterChange?.(e.target.value)}
@@ -147,8 +147,8 @@ export default function TaskTable({
                   <option value="Completed">Completed</option>
                 </select>
               </th>
-              <th className="py-2.5 px-3">Notes</th>
-              <th className="py-2.5 px-3 sm:px-6 text-right">Actions</th>
+              <th className="py-2 px-3">Notes</th>
+              <th className="py-2 px-3 sm:px-5 text-right">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 text-sm">
@@ -194,7 +194,7 @@ export default function TaskTable({
                   className="hover:bg-slate-50/60 transition-colors group"
                 >
                   {/* TDR No. for non-GEM rows; GEM tender no. stays as project no. */}
-                  <td className="py-2 px-3 sm:px-6 whitespace-nowrap">
+                  <td className="py-2 px-3 sm:px-5 whitespace-nowrap">
                     {(() => {
                       const isGem = /^GEM\//i.test(task.project_no || '');
                       let displayNo = task.project_no;
@@ -294,7 +294,7 @@ export default function TaskTable({
                   </td>
 
                   {/* Actions (Admin vs Employee permissions) */}
-                  <td className="py-2 px-3 sm:px-6 whitespace-nowrap text-right">
+                  <td className="py-2 px-3 sm:px-5 whitespace-nowrap text-right">
                     <div className="inline-flex items-center gap-1.5">
                       {/* Edit Button: Both Admin and Employee can edit */}
                       <button

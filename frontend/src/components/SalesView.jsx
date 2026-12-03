@@ -37,14 +37,18 @@ export default function SalesView({ currentUser }) {
   const [ageTab, setAgeTab] = useState('recent'); // 'recent' | 'old'
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editing, setEditing] = useState(null);
-  const [form, setForm] = useState({ name: '', email: '', contact_no: '', status: '' });
+  const [users, setUsers] = useState([]);
+  const [form, setForm] = useState({ name: '', email: '', contact_no: '', status: '', assigned_to: '', assigned_name: '' });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
   const fetchData = async () => {
     setIsLoading(true);
     try {
-      const res = await fetch('/api/sales-tasks');
+      const params = new URLSearchParams();
+      if (currentUser?.id) params.append('userId', currentUser.id);
+      if (currentUser?.role) params.append('role', currentUser.role);
+      const res = await fetch(`/api/sales-tasks?${params.toString()}`);
       if (res.ok) setTasks(await res.json());
     } catch (err) {
       console.error('Error fetching sales tasks:', err);
@@ -55,6 +59,13 @@ export default function SalesView({ currentUser }) {
 
   useEffect(() => {
     fetchData();
+    if (isAdmin) {
+      fetch('/api/users')
+        .then((r) => (r.ok ? r.json() : []))
+        .then((data) => setUsers(Array.isArray(data) ? data : []))
+        .catch(() => {});
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const filtered = useMemo(() => {
@@ -66,7 +77,7 @@ export default function SalesView({ currentUser }) {
       if (!inTab) return false;
       if (statusFilter !== 'All' && t.status !== statusFilter) return false;
       if (!q) return true;
-      return [t.name, t.email, t.contact_no].some((v) =>
+      return [t.name, t.email, t.contact_no, t.assigned_name].some((v) =>
         String(v || '').toLowerCase().includes(q)
       );
     });
@@ -74,14 +85,21 @@ export default function SalesView({ currentUser }) {
 
   const openAdd = () => {
     setEditing(null);
-    setForm({ name: '', email: '', contact_no: '', status: '' });
+    setForm({ name: '', email: '', contact_no: '', status: '', assigned_to: '', assigned_name: '' });
     setError('');
     setIsModalOpen(true);
   };
 
   const openEdit = (t) => {
     setEditing(t);
-    setForm({ name: t.name, email: t.email || '', contact_no: t.contact_no || '', status: t.status });
+    setForm({
+      name: t.name,
+      email: t.email || '',
+      contact_no: t.contact_no || '',
+      status: t.status,
+      assigned_to: t.assigned_to || '',
+      assigned_name: t.assigned_name || ''
+    });
     setError('');
     setIsModalOpen(true);
   };
@@ -155,11 +173,12 @@ export default function SalesView({ currentUser }) {
 
   const handleExport = () => {
     const rows = [
-      ['Name', 'Email', 'Contact No.', 'Status'],
+      ['Name', 'Email', 'Contact No.', 'Assigned To', 'Status'],
       ...filtered.map((t) => [
         t.name || '',
         t.email || '',
         t.contact_no || '',
+        t.assigned_name || '',
         t.status || ''
       ])
     ];
@@ -182,7 +201,7 @@ export default function SalesView({ currentUser }) {
   return (
     <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
       {/* Header */}
-      <div className="px-4 sm:px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="px-4 sm:px-5 py-3 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
           <div className="h-9 w-9 rounded-xl bg-violet-100 text-violet-700 flex items-center justify-center">
             <Users className="h-4 w-4" />
@@ -251,7 +270,7 @@ export default function SalesView({ currentUser }) {
 
       {/* Age tabs: recent vs older than 15 days (Admin only) */}
       {isAdmin && (
-      <div className="px-4 sm:px-6 py-3 border-b border-slate-100 flex items-center gap-2">
+      <div className="px-4 sm:px-5 py-2 border-b border-slate-100 flex items-center gap-2">
         <div className="inline-flex items-center bg-slate-50 border border-slate-200 rounded-xl p-1">
           <button
             onClick={() => { setAgeTab('recent'); setStatusFilter('All'); }}
@@ -296,17 +315,18 @@ export default function SalesView({ currentUser }) {
           <table className="w-full min-w-[560px] text-left border-collapse">
             <thead>
               <tr className="bg-slate-50/80 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                <th className="py-2.5 px-4">Name</th>
-                <th className="py-2.5 px-4">Email</th>
-                <th className="py-2.5 px-4">Contact No.</th>
-                <th className="py-2.5 px-4">Status</th>
-                {isAdmin && <th className="py-2.5 px-4 text-right">Actions</th>}
+                <th className="py-2 px-3">Name</th>
+                <th className="py-2 px-3">Email</th>
+                <th className="py-2 px-3">Contact No.</th>
+                <th className="py-2 px-3">Assigned To</th>
+                <th className="py-2 px-3">Status</th>
+                {isAdmin && <th className="py-2 px-3 text-right">Actions</th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {filtered.map((t) => (
                 <tr key={t.id} className="hover:bg-slate-50/60 transition-colors">
-                  <td className="py-3 px-4">
+                  <td className="py-2 px-3">
                     <div className="flex items-center gap-2">
                       <div className="h-7 w-7 rounded-lg bg-violet-50 text-violet-600 flex items-center justify-center shrink-0">
                         <UserIcon className="h-3.5 w-3.5" />
@@ -314,7 +334,7 @@ export default function SalesView({ currentUser }) {
                       <span className="text-sm font-semibold text-slate-800">{t.name}</span>
                     </div>
                   </td>
-                  <td className="py-3 px-4">
+                  <td className="py-2 px-3">
                     {t.email ? (
                       isAdmin ? (
                         <a
@@ -334,7 +354,7 @@ export default function SalesView({ currentUser }) {
                       <span className="text-xs text-slate-400 italic">—</span>
                     )}
                   </td>
-                  <td className="py-3 px-4">
+                  <td className="py-2 px-3">
                     {t.contact_no ? (
                       <span className="inline-flex items-center gap-1.5 text-xs text-slate-700">
                         <Phone className="h-3.5 w-3.5 text-slate-400" />
@@ -344,7 +364,17 @@ export default function SalesView({ currentUser }) {
                       <span className="text-xs text-slate-400 italic">—</span>
                     )}
                   </td>
-                  <td className="py-3 px-4">
+                  <td className="py-2 px-3">
+                    {t.assigned_name ? (
+                      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-violet-700 bg-violet-50 border border-violet-200 px-2 py-0.5 rounded-lg whitespace-nowrap">
+                        <UserIcon className="h-3 w-3" />
+                        {t.assigned_name}
+                      </span>
+                    ) : (
+                      <span className="text-xs text-slate-400 italic">—</span>
+                    )}
+                  </td>
+                  <td className="py-2 px-3">
                     <select
                       value={t.status}
                       onChange={(e) => updateStatus(t, e.target.value)}
@@ -356,7 +386,7 @@ export default function SalesView({ currentUser }) {
                     </select>
                   </td>
                   {isAdmin && (
-                  <td className="py-3 px-4 text-right">
+                  <td className="py-2 px-3 text-right">
                     <div className="inline-flex items-center gap-1">
                       <button
                         onClick={() => openEdit(t)}
@@ -448,10 +478,30 @@ export default function SalesView({ currentUser }) {
                   ))}
                 </select>
               </div>
+              <div>
+                <label className={labelCls}>Assign To (Sales Person)</label>
+                <select
+                  value={form.assigned_to}
+                  onChange={(e) => {
+                    const u = users.find((x) => x.id === e.target.value);
+                    setForm({ ...form, assigned_to: e.target.value, assigned_name: u ? u.name : '' });
+                  }}
+                  className={inputCls}
+                >
+                  <option value="">— Unassigned —</option>
+                  {users
+                    .filter((u) => u.role === 'employee' && (u.department || 'tender') === 'sales')
+                    .map((u) => (
+                      <option key={u.id} value={u.id}>
+                        {u.name}{u.department ? ` (${u.department})` : ''}
+                      </option>
+                    ))}
+                </select>
+              </div>
               <button
                 type="submit"
                 disabled={saving}
-                className="w-full py-2.5 px-4 rounded-xl text-white font-bold text-sm bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 shadow-md transition-all active:scale-[0.98] cursor-pointer disabled:opacity-60"
+                className="w-full py-2 px-3 rounded-xl text-white font-bold text-sm bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 shadow-md transition-all active:scale-[0.98] cursor-pointer disabled:opacity-60"
               >
                 {saving ? 'Saving...' : editing ? 'Update Contact' : 'Add Contact'}
               </button>

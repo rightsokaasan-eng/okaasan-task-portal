@@ -7,7 +7,7 @@ const path = require('node:path');
 const fs = require('node:fs');
 const multer = require('multer');
 const XLSX = require('xlsx');
-const { connectDB, User, Task, NotificationSeen } = require('./db');
+const { connectDB, User, Task, NotificationSeen, SalesTask } = require('./db');
 const { hashPassword, verifyPassword, isHashed } = require('./password');
 
 const app = express();
@@ -40,7 +40,8 @@ const formatUser = (u) => {
     id: obj._id ? obj._id.toString() : obj.id,
     username: obj.username,
     name: obj.name,
-    role: obj.role
+    role: obj.role,
+    department: obj.department || (obj.role === 'admin' ? 'all' : 'tender')
   };
 };
 
@@ -52,7 +53,7 @@ const formatUser = (u) => {
 const normalizeSecret = (value) => String(value || '').trim().toLowerCase().replace(/\s+/g, ' ');
 
 app.post('/api/auth/register', async (req, res) => {
-  const { username, password, name, recoveryAnswer } = req.body;
+  const { username, password, name, recoveryAnswer, department } = req.body;
   // Only one admin exists - public signup always creates an employee account
   const role = 'employee';
 
@@ -83,11 +84,14 @@ app.post('/api/auth/register', async (req, res) => {
       return res.status(409).json({ error: 'Username already exists. Please choose another or login.' });
     }
 
+    const cleanDepartment = ['sales', 'tender'].includes(department) ? department : 'tender';
+
     const newUser = await User.create({
       username: cleanUsername,
       password: hashPassword(password),
       name: name.trim(),
       role,
+      department: role === 'admin' ? 'all' : cleanDepartment,
       recoveryAnswer: recoveryAnswer ? hashPassword(normalizeSecret(recoveryAnswer)) : ''
     });
 
@@ -703,6 +707,93 @@ app.post('/api/tasks/import', upload.single('file'), async (req, res) => {
   } catch (err) {
     console.error('Error importing Excel:', err);
     res.status(500).json({ error: 'Failed to import Excel file: ' + (err.message || 'Unknown error') });
+  }
+});
+
+// ==========================================
+// SALES TASKS (Name / Email / Contact No / Status)
+// ==========================================
+
+const formatSalesTask = (doc) => {
+  if (!doc) return null;
+  const obj = doc.toObject ? doc.toObject() : doc;
+  return { ...obj, id: obj._id ? obj._id.toString() : obj.id };
+};
+
+const validSalesStatus = ['', 'In Progress', 'Irrelevant'];
+
+app.get('/api/sales-tasks', async (req, res) => {
+  try {
+    const tasks = await SalesTask.find().sort({ createdAt: 1 });
+    res.json(tasks.map(formatSalesTask));
+  } catch (err) {
+    console.error('Error fetching sales tasks:', err);
+    res.status(500).json({ error: 'Failed to fetch sales tasks' });
+  }
+});
+
+app.post('/api/sales-tasks', async (req, res) => {
+  const userRole = req.headers['x-user-role'] || req.body.created_by_role;
+  if (userRole !== 'admin') {
+    return res.status(403).json({ error: 'Only Admin can add sales contacts' });
+  }
+  const { name, email, contact_no, status, created_by_name, created_by_role } = req.body;
+  if (!name || !name.trim()) {
+    return res.status(400).json({ error: 'Name is required' });
+  }
+  try {
+    const task = await SalesTask.create({
+      name: name.trim(),
+      email: (email || '').trim(),
+      contact_no: (contact_no || '').trim(),
+      status: validSalesStatus.includes(status) ? status : '',
+      created_by_name: created_by_name || 'Employee',
+      created_by_role: created_by_role || 'employee'
+    });
+    res.status(201).json(formatSalesTask(task));
+  } catch (err) {
+    console.error('Error creating sales task:', err);
+    res.status(500).json({ error: 'Failed to create sales task' });
+  }
+});
+
+app.put('/api/sales-tasks/:id', async (req, res) => {
+  const { id } = req.params;
+  const userRole = req.headers['x-user-role'];
+  const { name, email, contact_no, status } = req.body;
+  try {
+    const updateData = {};
+    const isAdmin = userRole === 'admin';
+    if (isAdmin && name !== undefined) updateData.name = name.trim();
+    if (isAdmin && email !== undefined) updateData.email = email.trim();
+    if (isAdmin && contact_no !== undefined) updateData.contact_no = contact_no.trim();
+    if (status !== undefined) {
+      if (!validSalesStatus.includes(status)) {
+        return res.status(400).json({ error: `Status must be one of: ${validSalesStatus.join(', ')}` });
+      }
+      updateData.status = status;
+    }
+    const updated = await SalesTask.findByIdAndUpdate(id, updateData, { new: true });
+    if (!updated) return res.status(404).json({ error: 'Sales task not found' });
+    res.json(formatSalesTask(updated));
+  } catch (err) {
+    console.error('Error updating sales task:', err);
+    res.status(500).json({ error: 'Failed to update sales task' });
+  }
+});
+
+app.delete('/api/sales-tasks/:id', async (req, res) => {
+  const userRole = req.headers['x-user-role'] || req.query.role;
+  if (userRole !== 'admin') {
+    return res.status(403).json({ error: 'Only Admin can delete sales tasks' });
+  }
+  try {
+    const deleted = await SalesTask.findByIdAndDelete(req.params.id);
+    if (!deleted) return res.status(404).json({ error: 'Sales task not found' });
+    res.json({ success: true });
+  } catch (err) {
+    console.error('Error deleting sales task:', err);
+    res.status(500).json({ error: 'Failed to delete sales task' });
   }
 });
 

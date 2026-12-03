@@ -87,7 +87,7 @@ export default function TaskModal({
         <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
           <div>
             <h2 className="text-lg font-bold text-slate-900">
-              {isEditing ? 'Edit Project Task' : 'Create New Project Task'}
+              {isEditing ? 'Edit Tender Task' : 'Create New Tender Task'}
             </h2>
             <p className="text-xs text-slate-500">
               {isEditing

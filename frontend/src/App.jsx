@@ -10,6 +10,7 @@ import ProjectDetailsModal from './components/ProjectDetailsModal';
 import PasteDataModal from './components/PasteDataModal';
 import ExcelDataView from './components/ExcelDataView';
 import CompletedView from './components/CompletedView';
+import SalesView from './components/SalesView';
 import LandingPage from './components/LandingPage';
 import AuthModal from './components/AuthModal';
 import { Sparkles, Shield, User, AlertCircle, CheckCircle, Home } from 'lucide-react';
@@ -72,6 +73,21 @@ export default function App() {
   const [isPasteModalOpen, setIsPasteModalOpen] = useState(false);
   const [projectDetails, setProjectDetails] = useState(null); // { projectNo, tasks }
   const [viewMode, setViewMode] = useState('tasks'); // 'tasks' | 'excel' | 'completed'
+  const [section, setSection] = useState('tender'); // 'tender' | 'sales'
+
+  // Department-based section access: admin sees both, employee sees only their department
+  const isAdminUser = currentUser?.role === 'admin';
+  const userDept = currentUser?.department || 'tender';
+  const allowedSections = isAdminUser
+    ? ['tender', 'sales']
+    : [userDept === 'sales' ? 'sales' : 'tender'];
+
+  useEffect(() => {
+    if (currentUser && !allowedSections.includes(section)) {
+      setSection(allowedSections[0]);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentUser]);
   const [excelRefreshKey, setExcelRefreshKey] = useState(0);
 
   // Notification / Reminder state
@@ -144,7 +160,13 @@ export default function App() {
   // Once seen, unseenCount becomes 0, and popup will not repeat.
   const fetchNotifications = useCallback(
     async (shouldAutoPopup = false) => {
+      // Sales department employees don't get tender task reminders
       if (!currentUser?.id) return;
+      if (currentUser?.role !== 'admin' && currentUser?.department === 'sales') {
+        setNotifications([]);
+        setUnseenCount(0);
+        return;
+      }
       try {
         const res = await fetch(`${API_BASE}/notifications?userId=${currentUser.id}`);
         if (res.ok) {
@@ -541,13 +563,14 @@ export default function App() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={handleLogout}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold shadow-2xs transition-all cursor-pointer"
             >
               <Home className="h-3.5 w-3.5" />
-              <span>Back to Front Page</span>
+              <span className="hidden sm:inline">Back to Front Page</span>
+              <span className="sm:hidden">Home</span>
             </button>
 
             {unseenCount > 0 && (
@@ -555,49 +578,74 @@ export default function App() {
                 onClick={() => setIsReminderModalOpen(true)}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm transition-all animate-pulse cursor-pointer"
               >
-                <span>⏰ {unseenCount} Due Reminders! View Alerts</span>
+                <span className="hidden sm:inline">⏰ {unseenCount} Due Reminders! View Alerts</span>
+                <span className="sm:hidden">⏰ {unseenCount} Alerts</span>
               </button>
             )}
           </div>
         </div>
 
-        {/* View Switcher: Tasks vs Imported Excel Data */}
-        <div className="mb-4 flex items-center gap-2">
+        {/* Section Switcher: Tender vs Sales (hidden if only one allowed) */}
+        <div className="mb-4 flex flex-wrap items-center gap-2">
+          {allowedSections.length > 1 && (
           <div className="inline-flex items-center bg-white border border-slate-200 rounded-xl p-1 shadow-xs">
-            <button
-              onClick={() => setViewMode('tasks')}
-              className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                viewMode === 'tasks'
-                  ? 'bg-indigo-600 text-white shadow-sm'
-                  : 'text-slate-500 hover:text-slate-800'
-              }`}
-            >
-              Task View
-            </button>
-            <button
-              onClick={() => setViewMode('excel')}
-              className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-                viewMode === 'excel'
-                  ? 'bg-emerald-600 text-white shadow-sm'
-                  : 'text-slate-500 hover:text-slate-800'
-              }`}
-            >
-              <span>Excel Data</span>
-            </button>
-            <button
-              onClick={() => setViewMode('completed')}
-              className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                viewMode === 'completed'
-                  ? 'bg-emerald-600 text-white shadow-sm'
-                  : 'text-slate-500 hover:text-slate-800'
-              }`}
-            >
-              Completed
-            </button>
+            {allowedSections.map((s) => (
+              <button
+                key={s}
+                onClick={() => setSection(s)}
+                className={`px-5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer capitalize ${
+                  section === s
+                    ? s === 'sales'
+                      ? 'bg-violet-600 text-white shadow-sm'
+                      : 'bg-indigo-600 text-white shadow-sm'
+                    : 'text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                {s}
+              </button>
+            ))}
           </div>
+          )}
+
+          {section === 'tender' && (
+            <div className="inline-flex items-center bg-slate-50 border border-slate-200 rounded-xl p-1 ml-auto">
+              <button
+                onClick={() => setViewMode('tasks')}
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  viewMode === 'tasks'
+                    ? 'bg-white text-indigo-700 shadow-xs border border-slate-200'
+                    : 'text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                Tasks
+              </button>
+              <button
+                onClick={() => setViewMode('excel')}
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  viewMode === 'excel'
+                    ? 'bg-white text-emerald-700 shadow-xs border border-slate-200'
+                    : 'text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                Excel Data
+              </button>
+              <button
+                onClick={() => setViewMode('completed')}
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  viewMode === 'completed'
+                    ? 'bg-white text-emerald-700 shadow-xs border border-slate-200'
+                    : 'text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                Completed
+              </button>
+            </div>
+          )}
         </div>
 
-        {viewMode === 'completed' ? (
+        {section === 'sales' ? (
+          <SalesView currentUser={currentUser} />
+        ) : viewMode === 'completed' ? (
           <CompletedView currentUser={currentUser} refreshKey={excelRefreshKey} />
         ) : viewMode === 'excel' ? (
           <ExcelDataView currentUser={currentUser} refreshKey={excelRefreshKey} />

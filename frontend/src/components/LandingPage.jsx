@@ -36,6 +36,7 @@ export default function LandingPage({ onLoginSuccess }) {
     confirmPassword: '',
     name: '',
     role: 'employee',
+    department: 'tender',
     recoveryAnswer: ''
   });
   const [error, setError] = useState('');
@@ -63,7 +64,8 @@ export default function LandingPage({ onLoginSuccess }) {
             username: formData.username,
             password: formData.password,
             name: formData.name,
-            role: formData.role
+            role: formData.role,
+            department: formData.department
           })
         });
 
@@ -388,6 +390,39 @@ export default function LandingPage({ onLoginSuccess }) {
                         </div>
                         <p className="text-[10px] text-slate-500 text-center">Admin accounts are created by admin only</p>
                       </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
+                        Department <span className="text-rose-400">*</span>
+                      </label>
+                      <div className="grid grid-cols-2 gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setFormData({ ...formData, department: 'tender' })}
+                          className={`py-2.5 px-3 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
+                            formData.department === 'tender'
+                              ? 'bg-indigo-600 border-indigo-500 text-white shadow-sm'
+                              : 'bg-slate-950 border-slate-800 text-slate-400 hover:border-slate-600'
+                          }`}
+                        >
+                          Tender
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setFormData({ ...formData, department: 'sales' })}
+                          className={`py-2.5 px-3 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
+                            formData.department === 'sales'
+                              ? 'bg-violet-600 border-violet-500 text-white shadow-sm'
+                              : 'bg-slate-950 border-slate-800 text-slate-400 hover:border-slate-600'
+                          }`}
+                        >
+                          Sales
+                        </button>
+                      </div>
+                      <p className="mt-1.5 text-[10px] text-slate-500 text-center">
+                        Dashboard will show only your department's section.
+                      </p>
                     </div>
                   </>
                 )}

@@ -148,14 +148,14 @@ export default function ReminderModal({
                       key={notif.key}
                       className="p-4 rounded-2xl border border-rose-200 bg-rose-50/40 relative hover:border-rose-300 transition-all shadow-xs"
                     >
-                      <div className="flex items-start justify-between gap-2 mb-2">
-                        <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <div className="flex flex-wrap items-center gap-2 min-w-0">
                           {getAlertIcon(notif.type)}
-                          <span className="font-mono font-bold text-xs bg-white px-2 py-0.5 rounded-lg border border-slate-200 text-slate-800">
+                          <span className="font-mono font-bold text-xs bg-white px-2 py-0.5 rounded-lg border border-slate-200 text-slate-800 break-all">
                             {notif.project_no}
                           </span>
                           <span className="text-xs text-slate-600 flex items-center gap-1">
-                            <Globe className="h-3 w-3" /> {notif.portal}
+                            <Globe className="h-3 w-3 shrink-0" /> {notif.portal}
                           </span>
                         </div>
                         {getAlertBadge(notif.type)}

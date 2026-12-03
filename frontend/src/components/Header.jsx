@@ -116,7 +116,10 @@ export default function Header({
                   >
                     {users.map((u) => (
                       <option key={u.id} value={u.id}>
-                        {u.name} ({u.role.toUpperCase()})
+                        {u.name} ({u.role.toUpperCase()}
+                        {u.role === 'employee' && u.department
+                          ? ` • ${String(u.department).toUpperCase()}`
+                          : ''})
                       </option>
                     ))}
                   </select>

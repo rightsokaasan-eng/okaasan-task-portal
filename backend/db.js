@@ -3,6 +3,7 @@ const mongoose = require('mongoose');
 const User = require('./models/User');
 const Task = require('./models/Task');
 const NotificationSeen = require('./models/NotificationSeen');
+const SalesTask = require('./models/SalesTask');
 
 const MONGODB_URI = process.env.MONGODB_URI;
 
@@ -24,5 +25,6 @@ module.exports = {
   connectDB,
   User,
   Task,
-  NotificationSeen
+  NotificationSeen,
+  SalesTask
 };

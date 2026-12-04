@@ -464,6 +464,11 @@ app.post('/api/tasks/import', upload.single('file'), async (req, res) => {
       return res.status(400).json({ error: 'The Excel file has no sheets' });
     }
 
+    // New file import = fresh tracker: remove previously imported tasks marked Irrelevant
+    const removedIrrelevant = await Task.deleteMany({
+      status: 'Irrelevant'
+    });
+
     // Load existing keys once to avoid duplicates on re-import
     const existing = await Task.find({ created_by_name: 'Excel Import' }, 'project_no due_date portal');
     const existingKeys = new Set(
@@ -699,7 +704,7 @@ app.post('/api/tasks/import', upload.single('file'), async (req, res) => {
 
     res.json({
       success: true,
-      message: `Imported ${imported} task(s) from ${sheetNames.length} sheet(s)${skipped ? `, ${skipped} skipped (duplicates/empty)` : ''}`,
+      message: `Imported ${imported} task(s) from ${sheetNames.length} sheet(s)${skipped ? `, ${skipped} skipped (duplicates/empty)` : ''}${removedIrrelevant.deletedCount ? `, ${removedIrrelevant.deletedCount} irrelevant removed` : ''}`,
       imported,
       skipped,
       errors

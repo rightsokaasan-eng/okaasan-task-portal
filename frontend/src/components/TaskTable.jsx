@@ -196,13 +196,16 @@ export default function TaskTable({
                   {/* TDR No. for non-GEM rows; GEM tender no. stays as project no. */}
                   <td className="py-2 px-3 sm:px-5 whitespace-nowrap">
                     {(() => {
-                      // Prefer TDR No.; fall back to Tender/Project No. when TDR is absent
+                      // GEM tender id -> show tender no.; others -> TDR no. (fallback: tender no.)
+                      const isGem = /gem/i.test(task.project_no || '');
                       let tdr = task.extra_data?.TDR;
                       if (tdr == null || tdr === '') {
                         const idx = (task.excel_headers || []).findIndex((h) => /^tdr$/i.test(h));
                         if (idx !== -1) tdr = task.excel_row?.[idx];
                       }
-                      let displayNo = (tdr && String(tdr).trim()) || task.project_no;
+                      let displayNo = isGem
+                        ? task.project_no
+                        : ((tdr && String(tdr).trim()) || (/^ROW-\d+$/.test(task.project_no || '') ? '' : task.project_no));
                       if (!displayNo || /^ROW-\d+$/.test(displayNo)) return <span className="text-slate-300 text-xs">—</span>;
                       return (
                         <button

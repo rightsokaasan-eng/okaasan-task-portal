@@ -45,7 +45,7 @@ export default function App() {
   const [portalFilter, setPortalFilter] = useState('All');
   const [dueFrom, setDueFrom] = useState('');
   const [dueTo, setDueTo] = useState('');
-  const [sortKey, setSortKey] = useState('project'); // 'project' | 'due'
+  const [sortKey, setSortKey] = useState('created'); // 'created' | 'project' | 'due'
   const [sortDir, setSortDir] = useState('asc'); // 'asc' | 'desc'
 
   const handleSortChange = (key, dir) => {
@@ -711,8 +711,16 @@ export default function App() {
               return true;
             })
             .sort((a, b) => {
-              const va = sortKey === 'project' ? String(a.project_no || '') : String(a.due_date || '9999-12-31');
-              const vb = sortKey === 'project' ? String(b.project_no || '') : String(b.due_date || '9999-12-31');
+              const va = sortKey === 'project'
+                ? String(a.project_no || '')
+                : sortKey === 'created'
+                  ? String(a.createdAt || '')
+                  : String(a.due_date || '9999-12-31');
+              const vb = sortKey === 'project'
+                ? String(b.project_no || '')
+                : sortKey === 'created'
+                  ? String(b.createdAt || '')
+                  : String(b.due_date || '9999-12-31');
               const cmp = va.localeCompare(vb);
               return sortDir === 'desc' ? -cmp : cmp;
             })}

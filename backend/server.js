@@ -469,8 +469,8 @@ app.post('/api/tasks/import', upload.single('file'), async (req, res) => {
       status: 'Irrelevant'
     });
 
-    // Load existing keys once to avoid duplicates on re-import
-    const existing = await Task.find({ created_by_name: 'Excel Import' }, 'project_no due_date portal');
+    // Load ALL existing tasks to prevent duplicates (manual + imported)
+    const existing = await Task.find({}, 'project_no due_date portal extra_data excel_headers excel_row');
     const existingKeys = new Set(
       existing.map((t) => `${String(t.project_no).toLowerCase()}|${t.due_date}|${String(t.portal).toLowerCase()}`)
     );
@@ -481,6 +481,10 @@ app.post('/api/tasks/import', upload.single('file'), async (req, res) => {
       return idx !== -1 ? String(t.excel_row?.[idx] ?? '').trim().toLowerCase() : '';
     };
     const existingTdrs = new Set(existing.map(tdrOf).filter(Boolean));
+    // Same project/tender number = duplicate, regardless of date or portal
+    const existingProjectNos = new Set(
+      existing.map((t) => String(t.project_no || '').trim().toLowerCase()).filter((p) => p && !/^row-\d+$/.test(p))
+    );
 
     const today = new Date().toISOString().slice(0, 10);
     let imported = 0;
@@ -599,6 +603,13 @@ app.post('/api/tasks/import', upload.single('file'), async (req, res) => {
         continue;
       }
       if (rowTdr) existingTdrs.add(rowTdr);
+
+      const projKey = projectNo.toLowerCase();
+      if (existingProjectNos.has(projKey)) {
+        skipped++;
+        continue;
+      }
+      existingProjectNos.add(projKey);
 
       const portal = colPortal !== -1 ? String(row[colPortal] ?? '').trim() : '';
       const dueDate = (colDue !== -1 ? toIsoDate(row[colDue]) : null) || today;
